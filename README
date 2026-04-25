@@ -1,0 +1,26 @@
+Am implementat proiectul asta intr un mod cat mai usor de extins, astfel:
+1. Polimorfism - am folosit interfata Ability pentru a putea mai apoi implementa
+orice abilitate vreau.
+2. Am folosit design patternul factory pentru abilitati(FactoryPattern), pentru
+a centraliza abilitatile generate random. E singurul loc pe care il modific cand
+adaug o superputere noua in joc.
+3. Strategy pattern: Implementat pentru a abstractiza mecanismul de asignare a
+abilitatilor. Permite comutarea la runtime intre FixedAbility si PerRoundAbility.
+Clasa engine-ului (Joc) depinde de o interfata, nu de o implementare concreta,
+ ceea ce permite adaugarea de noi seturi de reguli fara modificari de cod in
+ logica de jocului.
+
+Cerinta de a rula 1.000 de simulari pentru calcularea statisticilor de win-rate a
+fost implementata folosind executie concurenta, minimizand timpul de rulare.
+Am utilizat executorService, configurat pe Runtime.getRuntime().availableProcessors()) pentru a
+distribui simularile pe toate core-urile disponibile.
+Fiecare worker/thread instantiaza propriile obiecte de tip Character si propriul obiect java.util.Random.
+Resursele partajate (contorizarea victoriilor) au fost securizate folosind operatii atomice (AtomicInteger)
+sau blocuri synchronized, evitand complet conditiile de cursa (race conditions).
+
+Extensibilitate:
+Sistemul a fost validat conform cerintei de extensibilitate. Introducerea unei a 4-a abilitati
+(ex: o abilitate cu instakill) a necesitat strict crearea noii clase implementand
+interfata Ability si adaugarea ei in pool-ul din Factory. Nu a fost necesara nicio
+modificare in engine-ul de lupta.
+
